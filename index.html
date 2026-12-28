@@ -1,0 +1,1696 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life RPG: Stat Sheet</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #111827;
+      --card-elevated: #172033;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 16px;
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glow */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      max-width: 1000px;
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.08), rgba(167, 139, 250, 0.06), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg);
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--cyan);
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.debuff-on {
+      border-color: rgba(251, 113, 133, 0.6);
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.25);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Debuff Banner */
+    .debuff-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .debuff-card.active-light {
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 24px -8px rgba(251, 191, 36, 0.35);
+    }
+
+    .debuff-card.active-heavy {
+      border-color: rgba(251, 113, 133, 0.65);
+      box-shadow: 0 0 26px -6px rgba(251, 113, 133, 0.45);
+    }
+
+    .debuff-info h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .debuff-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .debuff-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(92px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .debuff-group {
+        width: auto;
+      }
+    }
+
+    .debuff-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .debuff-btn small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .debuff-btn:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .debuff-btn.selected-none {
+      background: #1e293b;
+      color: var(--text);
+      border-color: #64748b;
+    }
+
+    .debuff-btn.selected-light {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .debuff-btn.selected-heavy {
+      background: rgba(251, 113, 133, 0.18);
+      color: var(--rose);
+      border-color: var(--rose);
+    }
+
+    /* Hero Radar Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.75fr;
+        align-items: stretch;
+      }
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .radar-svg-box {
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg#radar-chart {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .radar-scores-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .stat-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-mini .label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-mini .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    /* Profile Side Panel */
+    .profile-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .rank-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .rank-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #172033, #0b0f19);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 28px -6px rgba(34, 211, 238, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-badge span:first-child {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .rank-badge span:last-child {
+      font-size: 2.3rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--cyan);
+    }
+
+    .player-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 800;
+      width: 100%;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 8px;
+    }
+
+    .player-name-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: var(--bg);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--violet));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .meta-tile .k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .meta-tile .v {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    /* Data Input Grid */
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .data-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field label strong {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 9px;
+    }
+
+    .counter-row .c-info {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .counter-row .c-info small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .counter-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .counter-ctrl span {
+      min-width: 24px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: var(--text);
+      background: #1f2937;
+    }
+
+    .btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-sm {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #0b0f19;
+    }
+
+    .btn-violet {
+      background: var(--violet);
+      color: #0b0f19;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #0b0f19;
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #0b0f19;
+    }
+
+    .btn-ghost {
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .w-full { width: 100%; }
+
+    /* Two-column Projects + Bosses */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .form-inline input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .item-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-card:last-child { margin-bottom: 0; }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .item-head h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .item-head p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Backup Grid */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    /* Toast & Floating XP */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #172033;
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    #xp-float-container {
+      position: fixed;
+      top: 76px;
+      right: 22px;
+      z-index: 70;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .xp-float {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--emerald);
+      text-shadow: 0 0 12px rgba(16, 185, 129, 0.75);
+      animation: floatUp 1.15s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.08); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 6px 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="xp-float-container"></div>
+  <div id="toast-container"></div>
+
+  <!-- Modale di conferma (senza alert/confirm) -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-title">Conferma</h3>
+      <p id="modal-text">Sei sicuro di voler procedere?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Annulla</button>
+        <button id="modal-ok-btn" class="btn btn-rose">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <h1>LIFE RPG: <span>Stat Sheet</span></h1>
+          <p>Radar Chart Edition · Salvataggio Locale</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span id="hdr-debuff" class="pill debuff-on" style="display:none;">⚡ Resistenza</span>
+        <span class="pill">🔥 <span id="hdr-streak">0</span> gg</span>
+        <span class="pill" style="border-color: rgba(34,211,238,0.45); color: var(--cyan);">
+          LVL <span id="hdr-lvl">1</span> · <span id="hdr-rank">E</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- 1. GRAFICO A RAGNATELA (RADAR CHART) + PROFILO -->
+    <section class="hero-grid">
+      <div class="card radar-wrap">
+        <div class="card-title" style="width:100%; margin-bottom:6px;">
+          <h2><span class="dot" style="background:var(--cyan); box-shadow:0 0 10px var(--cyan);"></span> Grafico a Ragnatela (0 – 10)</h2>
+          <span class="pill" style="font-size:0.7rem; padding:4px 9px;">Media: <strong id="radar-avg" style="color:var(--emerald);">0.0</strong>/10</span>
+        </div>
+
+        <div class="radar-svg-box">
+          <svg id="radar-chart" viewBox="0 0 460 460" aria-label="Grafico a ragnatela delle statistiche"></svg>
+        </div>
+
+        <div class="radar-scores-row" id="radar-mini-scores"></div>
+      </div>
+
+      <div class="card profile-panel">
+        <div>
+          <div class="rank-box">
+            <div class="rank-badge">
+              <span>Rango</span>
+              <span id="profile-rank">E</span>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <input id="player-name" class="player-name-input" type="text" value="Giocatore" onchange="updatePlayerName(this.value)" aria-label="Nome giocatore" />
+              <p id="rank-desc" style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Principiante — Costruisci le basi del tuo ritmo.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-family:ui-monospace,monospace;">
+              <span style="color:var(--muted);">Livello <strong id="profile-lvl" style="color:var(--text);">1</strong> → <span id="next-lvl">2</span></span>
+              <span style="color:var(--cyan);"><span id="xp-in-lvl">0</span> / <span id="xp-for-next">150</span> XP</span>
+            </div>
+            <div class="progress-track">
+              <div id="xp-bar" class="progress-fill" style="width:0%"></div>
+            </div>
+            <p style="font-size:0.72rem; color:var(--muted); font-family:ui-monospace,monospace; display:flex; justify-content:space-between;">
+              <span>E → D → C → B → A → S</span>
+              <span id="next-rank-label">Prossimo: D (Lvl 5)</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-tile">
+            <div class="k">XP Totali</div>
+            <div class="v" id="total-xp" style="color:var(--emerald);">0</div>
+          </div>
+          <div class="meta-tile">
+            <div class="k">Streak Giornaliera</div>
+            <div class="v" id="profile-streak" style="color:var(--amber);">0 gg</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.74rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px;">
+          Ogni modifica a <strong style="color:var(--text);">Salute</strong>, <strong style="color:var(--text);">Mente</strong>, <strong style="color:var(--text);">Social</strong> o <strong style="color:var(--text);">Progetti</strong> aggiorna istantaneamente il poligono a 5 vertici.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STATUS / DEBUFF "LAVORO" -->
+    <section id="debuff-card" class="card debuff-card">
+      <div class="debuff-info">
+        <h2>
+          <span class="dot" id="debuff-dot" style="background:var(--muted);"></span>
+          Status / Debuff "Lavoro"
+          <span id="debuff-pill" class="pill debuff-on" style="display:none; font-size:0.68rem; padding:3px 9px;">ATTIVO</span>
+        </h2>
+        <p id="debuff-desc">Giornata normale: nessun moltiplicatore XP attivo (1.0x).</p>
+      </div>
+      <div class="debuff-group" role="group" aria-label="Intensità debuff lavoro">
+        <button class="debuff-btn" data-debuff="none" onclick="setDebuff('none')">
+          Nessuno
+          <small>1.0x XP</small>
+        </button>
+        <button class="debuff-btn" data-debuff="light" onclick="setDebuff('light')">
+          Leggero
+          <small>+15% XP</small>
+        </button>
+        <button class="debuff-btn" data-debuff="heavy" onclick="setDebuff('heavy')">
+          Pesante
+          <small>+30% XP</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. INSERIMENTO DATI REALI -->
+    <section class="data-grid">
+      <!-- SALUTE / SAMSUNG HEALTH -->
+      <div class="card">
+        <div class="card-title">
+          <h2><span class="dot" style="background:var(--emerald);"></span> Salute (Samsung Health)</h2>
+          <span style="font-size:0.7rem; color:var(--muted); font-family:ui-monospace,monospace;">NO peso</span>
+        </div>
+
+        <div class="field">
+          <label>Passi giornalieri (pedometro) <strong id="lbl-steps">5000</strong></label>
+          <input id="in-steps" type="range" min="0" max="15000" step="250" value="5000" oninput="updateHealth('steps', this.value)" />
+        </div>
+
+        <div class="field">
+          <label>Esercizio fisico (minuti) <strong id="lbl-exercise">20 min</strong></label>
+          <input id="in-exercise" type="range" min="0" max="120" step="5" value="20" oninput="updateHealth('exercise', this.value)" />
+        </div>
+
+        <div class="field">
+          <label>Ore di sonno <strong id="lbl-sleep">7.0 h</strong></label>
+          <input id="in-sleep" type="range" min="0" max="12" step="0.5" value="7" oninput="updateHealth('sleep', this.value)" />
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label>Livello energia (1 – 5) <strong id="lbl-energy">3 / 5</strong></label>
+          <input id="in-energy" type="range" min="1" max="5" step="1" value="3" oninput="updateHealth('energy', this.value)" />
+        </div>
+      </div>
+
+      <!-- MENTE & LETTURA -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title">
+            <h2><span class="dot" style="background:var(--cyan);"></span> Mente & Lettura</h2>
+          </div>
+
+          <div class="counter-row">
+            <div class="c-info">Libri letti <small>Obiettivo flessibile</small></div>
+            <div class="counter-ctrl">
+              <button class="btn btn-sm btn-ghost" onclick="changeMind('books', -1)">−</button>
+              <span id="val-books">0</span>
+              <button class="btn btn-sm btn-cyan" onclick="changeMind('books', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="counter-row">
+            <div class="c-info">Fanfiction / Storie <small>Completate o in corso</small></div>
+            <div class="counter-ctrl">
+              <button class="btn btn-sm btn-ghost" onclick="changeMind('fics', -1)">−</button>
+              <span id="val-fics">0</span>
+              <button class="btn btn-sm btn-cyan" onclick="changeMind('fics', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="counter-row" style="margin-bottom:14px;">
+            <div class="c-info">Mini-Test completati <small>+25 XP base ciascuno</small></div>
+            <div class="counter-ctrl">
+              <span id="val-quizzes" style="color:var(--cyan);">0</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-cyan w-full" onclick="completeMiniTest()">
+          + Mini-Test / Quiz completato (+25 XP)
+        </button>
+      </div>
+
+      <!-- SOCIAL -->
+      <div class="card">
+        <div class="card-title">
+          <h2><span class="dot" style="background:var(--violet);"></span> Social</h2>
+          <button class="btn btn-ghost" style="padding:4px 9px; font-size:0.7rem;" onclick="resetSocialPrompt()">Azzera</button>
+        </div>
+
+        <div class="counter-row">
+          <div class="c-info">Viste di persona <small>Uscite o incontri (+20 XP)</small></div>
+          <div class="counter-ctrl">
+            <button class="btn btn-sm btn-ghost" onclick="changeSocial('inPerson', -1)">−</button>
+            <span id="val-inPerson">0</span>
+            <button class="btn btn-sm btn-violet" onclick="changeSocial('inPerson', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="counter-row">
+          <div class="c-info">Sentite al telefono / audio <small>Chiamate o vocali (+15 XP)</small></div>
+          <div class="counter-ctrl">
+            <button class="btn btn-sm btn-ghost" onclick="changeSocial('calls', -1)">−</button>
+            <span id="val-calls">0</span>
+            <button class="btn btn-sm btn-violet" onclick="changeSocial('calls', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="counter-row" style="margin-bottom:0;">
+          <div class="c-info">Chat significative <small>Conversazioni vere (+10 XP)</small></div>
+          <div class="counter-ctrl">
+            <button class="btn btn-sm btn-ghost" onclick="changeSocial('chats', -1)">−</button>
+            <span id="val-chats">0</span>
+            <button class="btn btn-sm btn-violet" onclick="changeSocial('chats', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROGETTI LIBERI & 5. BOSS BATTLES -->
+    <section class="split-grid">
+      <!-- PROGETTI LIBERI -->
+      <div class="card">
+        <div class="card-title">
+          <h2><span class="dot" style="background:var(--amber);"></span> Progetti Liberi</h2>
+          <span class="pill" style="font-size:0.68rem; padding:3px 9px;">Media: <strong id="proj-avg" style="color:var(--amber);">0%</strong></span>
+        </div>
+
+        <form class="form-inline" onsubmit="addProject(event)">
+          <input id="proj-title-in" type="text" placeholder="Titolo nuovo progetto..." required />
+          <button type="submit" class="btn btn-emerald">+ Nuovo Progetto</button>
+        </form>
+
+        <div id="projects-list"></div>
+      </div>
+
+      <!-- BOSS BATTLES -->
+      <div class="card">
+        <div class="card-title">
+          <h2><span class="dot" style="background:var(--rose);"></span> Boss Battles</h2>
+        </div>
+
+        <form class="form-inline" onsubmit="addBoss(event)">
+          <input id="boss-name-in" type="text" placeholder="Nome boss..." required />
+          <input id="boss-strat-in" type="text" placeholder="Strategia..." required />
+          <button type="submit" class="btn btn-rose">+ Boss</button>
+        </form>
+
+        <div id="bosses-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. BACKUP & SPREADSHEET -->
+    <section class="card">
+      <div class="card-title">
+        <h2><span class="dot" style="background:var(--emerald);"></span> Backup & Spreadsheet (Google Sheets / Excel)</h2>
+        <span style="font-size:0.72rem; color:var(--muted); font-family:ui-monospace,monospace;">Auto-save locale attivo</span>
+      </div>
+
+      <div class="backup-grid">
+        <button class="btn btn-emerald" onclick="exportCSV()">⬇ Esporta CSV</button>
+        <button class="btn btn-cyan" onclick="copyTSV()">📋 Copia TSV per Google Sheets</button>
+        <label class="btn btn-violet" style="cursor:pointer;">
+          ⬆ Importa CSV
+          <input id="csv-file-in" type="file" accept=".csv,text/csv" style="display:none;" onchange="importCSV(event)" />
+        </label>
+        <button class="btn btn-ghost" style="border-color:rgba(251,113,133,0.45); color:var(--rose);" onclick="resetAllPrompt()">↺ Reset Dati</button>
+      </div>
+    </section>
+
+    <footer>
+      LIFE RPG: Stat Sheet · Tutto salvato in localStorage sul tuo browser
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'life_rpg_radar_v1';
+
+    const DEBUFFS = {
+      none:  { label: 'Nessuno', mult: 1.0,  desc: 'Giornata normale: nessun moltiplicatore XP attivo (1.0x).' },
+      light: { label: 'Leggero', mult: 1.15, desc: 'Lavoro leggermente drenante: Bonus Resistenza +15% XP su quiz, social e boss!' },
+      heavy: { label: 'Pesante', mult: 1.30, desc: 'Lavoro pesante (Hard Mode): Bonus Resistenza +30% XP su quiz, social e boss!' }
+    };
+
+    const RANKS = [
+      { r: 'E', min: 1,  desc: 'Principiante — Costruisci le basi del tuo ritmo.' },
+      { r: 'D', min: 5,  desc: 'Apprendista — La costanza sta prendendo forma.' },
+      { r: 'C', min: 10, desc: 'Avventuriero — Le tue abitudini girano bene.' },
+      { r: 'B', min: 18, desc: 'Esperto — Ottimo equilibrio generale.' },
+      { r: 'A', min: 28, desc: 'Elite — Grande padronanza del tuo tempo.' },
+      { r: 'S', min: 40, desc: 'Leggenda — Hai completato lo Stat Sheet.' }
+    ];
+
+    function defaultState() {
+      return {
+        playerName: 'Giocatore',
+        totalXp: 0,
+        streak: 0,
+        lastActiveDate: null,
+        debuff: 'none',
+        health: { steps: 5000, exercise: 20, sleep: 7, energy: 3 },
+        mind: { books: 1, fics: 2, quizzes: 0 },
+        social: { inPerson: 1, calls: 1, chats: 2 },
+        projects: [
+          { id: 'p_demo', title: 'Esempio: Riordinare lista letture', progress: 30 }
+        ],
+        bosses: [
+          { id: 'b_doom', name: 'Doomscrolling', strategy: 'Telefono in un’altra stanza / timer di 15 min', xp: 60, wins: 0 },
+          { id: 'b_sleep', name: 'Ore di sonno sballate', strategy: 'Posare lo schermo 30 min prima di dormire', xp: 60, wins: 0 }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let modalAction = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const d = defaultState();
+        return {
+          ...d,
+          ...p,
+          health: { ...d.health, ...(p.health || {}) },
+          mind: { ...d.mind, ...(p.mind || {}) },
+          social: { ...d.social, ...(p.social || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function touchStreak() {
+      const today = todayISO();
+      if (!state.lastActiveDate) {
+        state.streak = 1;
+        state.lastActiveDate = today;
+        return;
+      }
+      const diff = Math.round((new Date(today + 'T00:00:00') - new Date(state.lastActiveDate + 'T00:00:00')) / 86400000);
+      if (diff === 0) return;
+      if (diff === 1 || diff === 2) {
+        state.streak += 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastActiveDate = today;
+    }
+
+    function gainXp(baseXp, label) {
+      const oldLvl = getLevelInfo(state.totalXp).level;
+      const mult = DEBUFFS[state.debuff].mult;
+      const earned = Math.round(baseXp * mult);
+      const bonus = earned - baseXp;
+      state.totalXp += earned;
+      touchStreak();
+      saveState();
+
+      spawnFloat(bonus > 0 ? `+${earned} XP (+${bonus} Res)` : `+${earned} XP`);
+      if (label) toast(bonus > 0 ? `${label}: +${earned} XP (Resistenza attiva!)` : `${label}: +${earned} XP`);
+
+      const newLvl = getLevelInfo(state.totalXp).level;
+      if (newLvl > oldLvl) toast(`🎉 LEVEL UP! Ora sei al Livello ${newLvl}!`);
+      render();
+    }
+
+    function getLevelInfo(xp) {
+      let level = 1;
+      let rem = xp;
+      let need = 150;
+      while (rem >= need) {
+        rem -= need;
+        level++;
+        need = 150 + (level - 1) * 50;
+      }
+      let rank = RANKS[0];
+      let nextRank = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (level >= RANKS[i].min) {
+          rank = RANKS[i];
+          nextRank = RANKS[i + 1] || null;
+        }
+      }
+      return { level, rem, need, pct: Math.min(100, Math.round((rem / need) * 100)), rank, nextRank };
+    }
+
+    // Calcolo automatico 0 - 10 dei 5 vertici del Radar Chart
+    function computeRadarStats() {
+      // 1) Movimento: passi (0-10k -> 0-6pt) + esercizio (0-60m -> 0-4pt)
+      const stepPts = Math.min(6, (state.health.steps / 10000) * 6);
+      const exPts = Math.min(4, (state.health.exercise / 60) * 4);
+      const movimento = Math.min(10, +(stepPts + exPts).toFixed(1));
+
+      // 2) Sonno & Energia: sonno (ottimale 7-9h -> 6pt) + energia (1-5 -> 4pt)
+      let sleepPts = 0;
+      const sh = state.health.sleep;
+      if (sh >= 7 && sh <= 9) sleepPts = 6;
+      else if (sh < 7) sleepPts = Math.max(0, (sh / 7) * 6);
+      else sleepPts = Math.max(2, 6 - (sh - 9) * 1.2);
+      const enPts = (state.health.energy / 5) * 4;
+      const sonno = Math.min(10, +(sleepPts + enPts).toFixed(1));
+
+      // 3) Mente & Lettura: libri * 1.8 + fic * 0.9 + quiz * 1.2
+      const mente = Math.min(10, +(state.mind.books * 1.8 + state.mind.fics * 0.9 + state.mind.quizzes * 1.2).toFixed(1));
+
+      // 4) Social: incontri * 2.5 + chiamate * 1.5 + chat * 0.8
+      const social = Math.min(10, +(state.social.inPerson * 2.5 + state.social.calls * 1.5 + state.social.chats * 0.8).toFixed(1));
+
+      // 5) Progetti: avanzamento medio dei progetti liberi
+      const projAvgPct = state.projects.length
+        ? state.projects.reduce((s, p) => s + p.progress, 0) / state.projects.length
+        : 0;
+      const progetti = Math.min(10, +(projAvgPct / 10).toFixed(1));
+
+      return [
+        { key: 'movimento', label: 'Movimento', value: movimento, color: '#10b981' },
+        { key: 'sonno',     label: 'Sonno & Energia', value: sonno, color: '#22d3ee' },
+        { key: 'mente',     label: 'Mente & Lettura', value: mente, color: '#38bdf8' },
+        { key: 'social',    label: 'Social', value: social, color: '#a78bfa' },
+        { key: 'progetti',  label: 'Progetti', value: progetti, color: '#fbbf24' }
+      ];
+    }
+
+    // Disegna il Radar Chart SVG puro (5 vertici, centro = 0, esterno = 10)
+    function renderRadarChart(stats) {
+      const svg = document.getElementById('radar-chart');
+      const cx = 230, cy = 230, maxR = 148;
+      const n = stats.length;
+      const levels = [2, 4, 6, 8, 10];
+
+      const point = (i, val) => {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const r = (Math.max(0, Math.min(10, val)) / 10) * maxR;
+        return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), angle };
+      };
+
+      let html = `
+        <defs>
+          <radialGradient id="polyGrad" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.48" />
+            <stop offset="65%" stop-color="#a78bfa" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.22" />
+          </radialGradient>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      `;
+
+      // Anelli concentrici (2, 4, 6, 8, 10)
+      levels.forEach(lvl => {
+        const pts = stats.map((_, i) => {
+          const p = point(i, lvl);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        const stroke = lvl === 10 ? '#334155' : '#1f2937';
+        const sw = lvl === 10 ? '1.8' : '1';
+        html += `<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
+        // Etichetta valore anello sull'asse verticale
+        const lp = point(0, lvl);
+        html += `<text x="${lp.x + 6}" y="${lp.y + 4}" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">${lvl}</text>`;
+      });
+
+      // Linee radiali
+      stats.forEach((_, i) => {
+        const p = point(i, 10);
+        html += `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#1f2937" stroke-width="1.2" />`;
+      });
+
+      // Punto centrale (0)
+      html += `<circle cx="${cx}" cy="${cy}" r="3" fill="#475569" />`;
+      html += `<text x="${cx + 6}" y="${cy + 12}" fill="#475569" font-size="9" font-family="ui-monospace, monospace">0</text>`;
+
+      // Poligono delle statistiche reali
+      const polyPts = stats.map((s, i) => {
+        const p = point(i, s.value);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(' ');
+      html += `<polygon points="${polyPts}" fill="url(#polyGrad)" stroke="#22d3ee" stroke-width="2.6" stroke-linejoin="round" filter="url(#glow)" />`;
+
+      // Vertici illuminati ed etichette esterne
+      stats.forEach((s, i) => {
+        const p = point(i, s.value);
+        const lp = point(i, 12.15);
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${s.color}" stroke="#0b0f19" stroke-width="2" filter="url(#glow)" />`;
+
+        let anchor = 'middle';
+        if (Math.cos(lp.angle) > 0.25) anchor = 'start';
+        else if (Math.cos(lp.angle) < -0.25) anchor = 'end';
+
+        const yShift = Math.sin(lp.angle) < -0.6 ? -6 : (Math.sin(lp.angle) > 0.6 ? 12 : 4);
+        html += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + yShift).toFixed(1)}" text-anchor="${anchor}" fill="#e2e8f0" font-size="12.5" font-weight="700">${s.label}</text>`;
+        html += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + yShift + 15).toFixed(1)}" text-anchor="${anchor}" fill="${s.color}" font-size="11.5" font-weight="800" font-family="ui-monospace, monospace">${s.value.toFixed(1)} / 10</text>`;
+      });
+
+      svg.innerHTML = html;
+
+      // Mini badge sotto il grafico
+      const avg = stats.reduce((a, s) => a + s.value, 0) / stats.length;
+      document.getElementById('radar-avg').textContent = avg.toFixed(1);
+      document.getElementById('radar-mini-scores').innerHTML = stats.map(s => `
+        <div class="stat-mini">
+          <span class="label">${s.label}</span>
+          <span class="val" style="color:${s.color};">${s.value.toFixed(1)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Azioni Utente
+    function updatePlayerName(val) {
+      state.playerName = val.trim() || 'Giocatore';
+      saveState();
+    }
+
+    function setDebuff(level) {
+      state.debuff = level;
+      saveState();
+      render();
+      if (level === 'none') toast('Debuff Lavoro disattivato.');
+      if (level === 'light') toast('Debuff Leggero attivo (+15% XP Resistenza).');
+      if (level === 'heavy') toast('Debuff Pesante attivo (+30% XP Resistenza).');
+    }
+
+    function updateHealth(key, val) {
+      state.health[key] = parseFloat(val);
+      touchStreak();
+      saveState();
+      render();
+    }
+
+    function changeMind(key, delta) {
+      const next = Math.max(0, (state.mind[key] || 0) + delta);
+      if (next === state.mind[key]) return;
+      state.mind[key] = next;
+      if (delta > 0) gainXp(key === 'books' ? 30 : 15, key === 'books' ? 'Libro letto' : 'Fic letta');
+      else { saveState(); render(); }
+    }
+
+    function completeMiniTest() {
+      state.mind.quizzes = (state.mind.quizzes || 0) + 1;
+      gainXp(25, 'Mini-Test completato');
+    }
+
+    function changeSocial(key, delta) {
+      const next = Math.max(0, (state.social[key] || 0) + delta);
+      if (next === state.social[key]) return;
+      state.social[key] = next;
+      const xpMap = { inPerson: 20, calls: 15, chats: 10 };
+      const labelMap = { inPerson: 'Incontro di persona', calls: 'Chiamata / audio', chats: 'Chat significativa' };
+      if (delta > 0) gainXp(xpMap[key], labelMap[key]);
+      else { saveState(); render(); }
+    }
+
+    function resetSocialPrompt() {
+      openModal('Azzera contatori Social', 'Vuoi azzerare i contatori Social (incontri, chiamate, chat)? Gli XP resteranno intatti.', () => {
+        state.social = { inPerson: 0, calls: 0, chats: 0 };
+        saveState();
+        render();
+        toast('Contatori Social azzerati.');
+      });
+    }
+
+    function addProject(e) {
+      e.preventDefault();
+      const input = document.getElementById('proj-title-in');
+      const title = input.value.trim();
+      if (!title) return;
+      state.projects.unshift({ id: 'p_' + Date.now(), title, progress: 0 });
+      input.value = '';
+      saveState();
+      render();
+      toast('Nuovo progetto aggiunto!');
+    }
+
+    function setProjectProgress(id, val) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      const prev = p.progress;
+      p.progress = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      if (p.progress === 100 && prev < 100) {
+        gainXp(80, `Progetto completato: ${p.title}`);
+      } else {
+        touchStreak();
+        saveState();
+        render();
+      }
+    }
+
+    function deleteProject(id) {
+      state.projects = state.projects.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function addBoss(e) {
+      e.preventDefault();
+      const n = document.getElementById('boss-name-in');
+      const s = document.getElementById('boss-strat-in');
+      if (!n.value.trim() || !s.value.trim()) return;
+      state.bosses.unshift({ id: 'b_' + Date.now(), name: n.value.trim(), strategy: s.value.trim(), xp: 60, wins: 0 });
+      n.value = '';
+      s.value = '';
+      saveState();
+      render();
+      toast('Nuovo Boss aggiunto!');
+    }
+
+    function defeatBoss(id) {
+      const b = state.bosses.find(x => x.id === id);
+      if (!b) return;
+      b.wins = (b.wins || 0) + 1;
+      gainXp(b.xp || 60, `Boss sconfitto: ${b.name}`);
+    }
+
+    function deleteBoss(id) {
+      state.bosses = state.bosses.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    // Backup CSV / TSV (Google Sheets / Excel)
+    function csvEsc(v) {
+      const s = String(v ?? '');
+      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function buildRows(delim) {
+      const join = arr => delim === ',' ? arr.map(csvEsc).join(',') : arr.map(x => String(x ?? '').replace(/\t|\n/g, ' ')).join('\t');
+      const info = getLevelInfo(state.totalXp);
+      const stats = computeRadarStats();
+      const rows = [join(['SEZIONE', 'CHIAVE', 'NOME', 'VAL_1', 'VAL_2', 'VAL_3', 'VAL_4'])];
+      rows.push(join(['PROFILE', 'player', state.playerName, info.level, state.totalXp, state.streak, state.lastActiveDate || '']));
+      rows.push(join(['DEBUFF', 'lavoro', state.debuff, DEBUFFS[state.debuff].mult, '', '', '']));
+      stats.forEach(s => rows.push(join(['RADAR', s.key, s.label, s.value, '', '', ''])));
+      rows.push(join(['HEALTH', 'metrics', 'SamsungHealth', state.health.steps, state.health.exercise, state.health.sleep, state.health.energy]));
+      rows.push(join(['MIND', 'metrics', 'Mente', state.mind.books, state.mind.fics, state.mind.quizzes, '']));
+      rows.push(join(['SOCIAL', 'metrics', 'Social', state.social.inPerson, state.social.calls, state.social.chats, '']));
+      state.projects.forEach(p => rows.push(join(['PROJECT', p.id, p.title, p.progress, '', '', ''])));
+      state.bosses.forEach(b => rows.push(join(['BOSS', b.id, b.name, b.strategy, b.xp || 60, b.wins || 0, ''])));
+      return rows.join('\n');
+    }
+
+    function exportCSV() {
+      const blob = new Blob(['\uFEFF' + buildRows(',')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `life-rpg-stat-sheet-${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('Backup CSV scaricato!');
+    }
+
+    function copyTSV() {
+      const ta = document.createElement('textarea');
+      ta.value = buildRows('\t');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('TSV copiato! Incollalo in Google Sheets (cella A1).');
+      } catch {
+        toast('Impossibile copiare automaticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = '', q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (q) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') q = true;
+          else if (ch === ',') { out.push(cur); cur = ''; }
+          else cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function importCSV(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const lines = String(e.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+          if (lines.length < 2) throw new Error('File vuoto');
+          const next = defaultState();
+          next.projects = [];
+          next.bosses = [];
+          for (let i = 1; i < lines.length; i++) {
+            const c = parseCSVLine(lines[i]);
+            if (c[0] === 'PROFILE') {
+              next.playerName = c[2] || 'Giocatore';
+              next.totalXp = parseInt(c[4], 10) || 0;
+              next.streak = parseInt(c[5], 10) || 0;
+              next.lastActiveDate = c[6] || null;
+            } else if (c[0] === 'DEBUFF') {
+              next.debuff = DEBUFFS[c[2]] ? c[2] : 'none';
+            } else if (c[0] === 'HEALTH') {
+              next.health = { steps: +c[3] || 0, exercise: +c[4] || 0, sleep: +c[5] || 0, energy: +c[6] || 3 };
+            } else if (c[0] === 'MIND') {
+              next.mind = { books: +c[3] || 0, fics: +c[4] || 0, quizzes: +c[5] || 0 };
+            } else if (c[0] === 'SOCIAL') {
+              next.social = { inPerson: +c[3] || 0, calls: +c[4] || 0, chats: +c[5] || 0 };
+            } else if (c[0] === 'PROJECT') {
+              next.projects.push({ id: c[1] || ('p_' + i), title: c[2], progress: +c[3] || 0 });
+            } else if (c[0] === 'BOSS') {
+              next.bosses.push({ id: c[1] || ('b_' + i), name: c[2], strategy: c[3], xp: +c[4] || 60, wins: +c[5] || 0 });
+            }
+          }
+          state = next;
+          saveState();
+          render();
+          toast('Backup CSV importato!');
+        } catch {
+          toast('Errore durante la lettura del CSV.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function resetAllPrompt() {
+      openModal('Reset Dati', 'Vuoi cancellare tutti i progressi locali e ricominciare da capo? Ti consigliamo di esportare prima un CSV.', () => {
+        state = defaultState();
+        saveState();
+        render();
+        toast('Tutti i dati sono stati resettati.');
+      });
+    }
+
+    // Modal, Toast & Floating XP
+    function openModal(title, text, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-text').textContent = text;
+      modalAction = onConfirm;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      modalAction = null;
+    }
+    document.getElementById('modal-ok-btn').addEventListener('click', () => {
+      if (typeof modalAction === 'function') modalAction();
+      closeModal();
+    });
+
+    function toast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function spawnFloat(txt) {
+      const box = document.getElementById('xp-float-container');
+      const el = document.createElement('div');
+      el.className = 'xp-float';
+      el.textContent = txt;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function render() {
+      const info = getLevelInfo(state.totalXp);
+      const stats = computeRadarStats();
+      renderRadarChart(stats);
+
+      // Header & Profile
+      document.getElementById('player-name').value = state.playerName;
+      document.getElementById('hdr-lvl').textContent = info.level;
+      document.getElementById('hdr-rank').textContent = info.rank.r;
+      document.getElementById('hdr-streak').textContent = state.streak;
+
+      document.getElementById('profile-rank').textContent = info.rank.r;
+      document.getElementById('rank-desc').textContent = info.rank.desc;
+      document.getElementById('profile-lvl').textContent = info.level;
+      document.getElementById('next-lvl').textContent = info.level + 1;
+      document.getElementById('xp-in-lvl').textContent = info.rem;
+      document.getElementById('xp-for-next').textContent = info.need;
+      document.getElementById('xp-bar').style.width = `${info.pct}%`;
+      document.getElementById('next-rank-label').textContent = info.nextRank ? `Prossimo: ${info.nextRank.r} (Lvl ${info.nextRank.min})` : 'Rango massimo!';
+      document.getElementById('total-xp').textContent = state.totalXp.toLocaleString('it-IT');
+      document.getElementById('profile-streak').textContent = `${state.streak} gg`;
+
+      // Debuff Lavoro
+      const dCard = document.getElementById('debuff-card');
+      const dPill = document.getElementById('debuff-pill');
+      const hDeb = document.getElementById('hdr-debuff');
+      const dDot = document.getElementById('debuff-dot');
+      document.getElementById('debuff-desc').textContent = DEBUFFS[state.debuff].desc;
+
+      dCard.classList.remove('active-light', 'active-heavy');
+      if (state.debuff === 'light') {
+        dCard.classList.add('active-light');
+        dPill.style.display = 'inline-flex';
+        dPill.textContent = 'ATTIVO · +15% XP';
+        hDeb.style.display = 'inline-flex';
+        hDeb.textContent = '⚡ +15% Res';
+        dDot.style.background = 'var(--amber)';
+      } else if (state.debuff === 'heavy') {
+        dCard.classList.add('active-heavy');
+        dPill.style.display = 'inline-flex';
+        dPill.textContent = 'HARD MODE · +30% XP';
+        hDeb.style.display = 'inline-flex';
+        hDeb.textContent = '⚡ +30% Res';
+        dDot.style.background = 'var(--rose)';
+      } else {
+        dPill.style.display = 'none';
+        hDeb.style.display = 'none';
+        dDot.style.background = 'var(--muted)';
+      }
+
+      document.querySelectorAll('.debuff-btn').forEach(btn => {
+        btn.className = 'debuff-btn';
+        if (btn.dataset.debuff === state.debuff) {
+          btn.classList.add(`selected-${state.debuff}`);
+        }
+      });
+
+      // Health Sliders
+      document.getElementById('in-steps').value = state.health.steps;
+      document.getElementById('lbl-steps').textContent = state.health.steps.toLocaleString('it-IT');
+      document.getElementById('in-exercise').value = state.health.exercise;
+      document.getElementById('lbl-exercise').textContent = `${state.health.exercise} min`;
+      document.getElementById('in-sleep').value = state.health.sleep;
+      document.getElementById('lbl-sleep').textContent = `${state.health.sleep.toFixed(1)} h`;
+      document.getElementById('in-energy').value = state.health.energy;
+      document.getElementById('lbl-energy').textContent = `${state.health.energy} / 5`;
+
+      // Mind & Social Counters
+      document.getElementById('val-books').textContent = state.mind.books;
+      document.getElementById('val-fics').textContent = state.mind.fics;
+      document.getElementById('val-quizzes').textContent = state.mind.quizzes;
+      document.getElementById('val-inPerson').textContent = state.social.inPerson;
+      document.getElementById('val-calls').textContent = state.social.calls;
+      document.getElementById('val-chats').textContent = state.social.chats;
+
+      // Projects
+      const avgPct = state.projects.length
+        ? Math.round(state.projects.reduce((s, p) => s + p.progress, 0) / state.projects.length)
+        : 0;
+      document.getElementById('proj-avg').textContent = `${avgPct}%`;
+      document.getElementById('projects-list').innerHTML = state.projects.length
+        ? state.projects.map(p => `
+            <div class="item-card">
+              <div class="item-head">
+                <h3>${esc(p.title)}</h3>
+                <button class="btn btn-sm btn-ghost" onclick="deleteProject('${p.id}')" aria-label="Elimina progetto">✕</button>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Avanzamento <strong style="color:${p.progress === 100 ? 'var(--emerald)' : 'var(--amber)'};">${p.progress}%</strong></label>
+                <input type="range" min="0" max="100" step="5" value="${p.progress}" style="accent-color:var(--amber);" oninput="setProjectProgress('${p.id}', this.value)" />
+              </div>
+            </div>
+          `).join('')
+        : '<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:16px 0;">Nessun progetto libero attivo.</p>';
+
+      // Bosses
+      const mult = DEBUFFS[state.debuff].mult;
+      document.getElementById('bosses-list').innerHTML = state.bosses.length
+        ? state.bosses.map(b => {
+            const effXp = Math.round((b.xp || 60) * mult);
+            return `
+              <div class="item-card">
+                <div class="item-head">
+                  <div>
+                    <h3>${esc(b.name)}</h3>
+                    <p><strong>Strategia:</strong> ${esc(b.strategy)}</p>
+                    <p style="font-family:ui-monospace,monospace; margin-top:4px;">Sconfitto: <strong style="color:var(--text);">${b.wins || 0}</strong> volte</p>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" onclick="deleteBoss('${b.id}')" aria-label="Elimina boss">✕</button>
+                </div>
+                <button class="btn btn-rose w-full" onclick="defeatBoss('${b.id}')">⚔ Sconfiggi Boss (+${effXp} XP)</button>
+              </div>
+            `;
+          }).join('')
+        : '<p style="font-size:0.8rem; color:var(--muted); text-align:center; padding:16px 0;">Nessun Boss configurato.</p>';
+    }
+
+    render();
+  </script>
+</body>
+</html>
+```
